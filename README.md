@@ -1,100 +1,141 @@
-# Loan Approval Predictor: Flask + Machine Learning
+# Loan Approval Predictor (Flask + Machine Learning)
 
-A web application that integrates a trained **scikit-learn** model into a **Flask** app. Users fill in a loan application form, and the app predicts whether the mortgage would be **approved or rejected** in real time.
+🇬🇧 [English](#-english) · 🇮🇹 [Italiano](#-italiano)
 
-Built as a final project for my Programming 2 course, it shows how to take a Machine Learning model from a notebook to a working web service.
+---
 
-## How It Works
+## 🇬🇧 English
 
-1. The user opens the home page and fills in the application form
-2. Flask collects the data and converts it to the correct types
-3. The data is arranged in a **pandas DataFrame** with the columns the model expects
-4. The pre-trained model (`.joblib`) returns a prediction
-5. The user is redirected to an **approval** or **rejection** page
+### Description
 
-## The Model
+A Flask web app that uses a trained scikit-learn model to predict whether a mortgage application would be approved. Built as a final project for a Programming 2 course.
 
-The exported `modello_mutuo.joblib` is a complete **scikit-learn `Pipeline`**, so the app doesn't need to apply any preprocessing manually:
+### Features
 
-| Step | Details |
-|---|---|
-| Numeric features | Median imputation → `StandardScaler` |
-| Categorical features | Most-frequent imputation → `OneHotEncoder` (unknown values ignored) |
-| Classifier | `LogisticRegression` |
+- Application form
+- Real-time prediction
+- Separate approval and rejection pages
 
-**Input features:** gender, marital status, dependents, education, self-employment, applicant income, co-applicant income, loan amount, loan term, credit history, property area.
+### Tech stack
 
-The app only builds the DataFrame and calls `predict()`. Because the whole pipeline is a single artifact, training and serving can't drift apart.
+Python 3 · Flask · scikit-learn · pandas · joblib · Jinja2
 
-## Tech Stack
+### Project structure
 
-- **Python 3**
-- **Flask**: routing and request handling
-- **scikit-learn**: the trained model (loaded via `joblib`)
-- **pandas**: building the model input
-- **Jinja2 / HTML**: templates
+```text
+requirements.txt
+restful/
+├── mutual.py               # Flask app and prediction
+├── modello_mutuo.joblib    # Trained model
+└── templates/              # index, success, fail
+```
 
-## Architecture (MVT)
+### Requirements
 
-- **Model**: loading of the `.joblib` pipeline and the prediction logic
-- **View**: Flask routes (`/`, `/predict`, `/success`, `/fail`)
-- **Template**: `index.html` (form), `success.html`, `fail.html`
+Python 3 and the versions listed in `requirements.txt`.
 
-## What This Project Demonstrates
-
-- Deploying a **trained ML pipeline** inside a web application
-- Mapping HTML form fields to the **exact feature schema** the model expects, with type conversion (e.g. `"3+"` dependents → `3`)
-- Using the **Post/Redirect/Get** pattern for prediction results
-- **Error handling** for missing model files, missing fields and invalid input
-- Clean separation between model loading, prediction, HTTP handling and rendering
-
-## Getting Started
+### Installation and usage
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
-
-# 2. Create a virtual environment and install dependencies
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+git clone https://github.com/pierfrancescoblancato/mortgage_app_flask.git
+cd mortgage_app_flask
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-
-# 3. Run the app
-python mutual.py
+python restful/mutual.py
 ```
 
-Then open **http://127.0.0.1:5000**.
+Run it from the main folder, because the model path is relative to it. Then open http://127.0.0.1:5000.
 
-> The model is loaded from `restful/modello_mutuo.joblib`. Make sure the file is in that folder, or update the `path` variable in `mutual.py`.
+### How it works
 
-## Project Structure
+1. The user fills in the form.
+2. Flask converts the fields to the expected types (for example `3+` dependents becomes `3`).
+3. The data goes into a pandas DataFrame.
+4. The model returns the prediction.
+5. The user is redirected to the approval or rejection page.
 
+The model is a scikit-learn `Pipeline`: median imputation and `StandardScaler` for numbers, most-frequent imputation and `OneHotEncoder` for categories, then `LogisticRegression`.
+
+### Notes and known issues
+
+- Educational model: do not use it for real credit decisions.
+- Invalid input brings back the form without an error message.
+
+### License
+
+Educational project.
+
+---
+
+## 🇮🇹 Italiano
+
+### Descrizione
+
+Web app Flask che usa un modello scikit-learn addestrato per prevedere se una richiesta di mutuo verrebbe approvata. Progetto finale del corso di Programmazione 2.
+
+### Funzionalità
+
+- Form di richiesta
+- Previsione in tempo reale
+- Pagine distinte per approvazione e rifiuto
+
+### Tecnologie
+
+Python 3 · Flask · scikit-learn · pandas · joblib · Jinja2
+
+### Struttura del progetto
+
+```text
+requirements.txt
+restful/
+├── mutual.py               # App Flask e previsione
+├── modello_mutuo.joblib    # Modello addestrato
+└── templates/              # index, success, fail
 ```
-├── mutual.py                 # Flask app: model loading, routes, prediction
-├── requirements.txt
-├── restful/
-│   └── modello_mutuo.joblib  # Pre-trained scikit-learn pipeline
-└── templates/
-    ├── index.html            # Application form
-    ├── success.html          # Loan approved
-    └── fail.html             # Loan rejected
+
+### Requisiti
+
+Python 3 e le versioni indicate in `requirements.txt`.
+
+### Installazione e avvio
+
+```bash
+git clone https://github.com/pierfrancescoblancato/mortgage_app_flask.git
+cd mortgage_app_flask
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python restful/mutual.py
 ```
 
-## Possible Improvements
+Avvia dalla cartella principale, perché il percorso del modello è relativo a questa. Poi apri http://127.0.0.1:5000.
 
-- Show the prediction probability, not only approved/rejected
-- Show an error message on the form when the input is invalid
-- Add CSS styling and client-side validation
-- Add unit tests for the prediction logic
-- Containerize with Docker and deploy online
+### Come funziona
 
-## Disclaimer
+1. L'utente compila il form.
+2. Flask converte i campi nei tipi attesi (per esempio `3+` figli diventa `3`).
+3. I dati vengono messi in un DataFrame pandas.
+4. Il modello restituisce la previsione.
+5. L'utente viene reindirizzato alla pagina di approvazione o di rifiuto.
 
-This is an educational project. The model is not intended for real credit decisions.
+Il modello è una `Pipeline` di scikit-learn: imputazione con mediana e `StandardScaler` per i numeri, imputazione con valore più frequente e `OneHotEncoder` per le categorie, poi `LogisticRegression`.
 
-## About Me
+### Note e problemi noti
 
-I'm a developer focused on Python, web development and Machine Learning, open to internships and junior roles.
+- Modello didattico: non usarlo per decisioni di credito reali.
+- Con dati non validi si torna al form senza un messaggio di errore.
 
-📧 pblancato@stevejobs.academy
+### Licenza
+
+Progetto didattico.
+
+---
+
+## Contacts · Contatti
+
+**Pierfrancesco Blancato**
+
+- 📧 Email: [pierfrancescoblancato@gmail.com](mailto:pierfrancescoblancato@gmail.com)
+- 💼 LinkedIn: [pierfrancesco-blancato](https://www.linkedin.com/in/pierfrancesco-blancato/)
+- 🐙 GitHub: [pierfrancescoblancato](https://github.com/pierfrancescoblancato)
